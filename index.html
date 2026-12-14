@@ -1,23 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Weekly meal planner</title>
-<meta name="description" content="Plan the week's meals, keep recipes and build the grocery list.">
-<!-- Home-screen app setup -->
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-180.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meals">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#d93a22">
-</head>
-<body>
+<title>Weekly meal planner</title>
+<meta name="claude:search" content="A recipe box and weekly meal planner. Save recipes with their ingredients, assign them to breakfast, lunch and dinner across the week, and get a combined grocery checklist you can copy into a notes app. Saved on the device, like a kitchen planner pad with a shopping list.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
+
 /* VOICE everyday
    IDEA a fridge meal-planner pad: a week grid of meal slots, a recipe box, a tear-off grocery list
    PICTURE the week board itself, seven day rows with three meal slots each
@@ -85,6 +82,37 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--basil);outline-o
 .add input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
 .note{background:var(--tomsoft);border-radius:14px;padding:12px 14px;font-size:15px;margin:16px 0}
 .empty-s{text-align:center;padding:40px 16px;color:var(--mute)}
+/* sorting + weekly */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 220px;margin:0}
+.tools select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;min-height:46px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;font-weight:600;font-size:14px;white-space:nowrap;min-height:38px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip span{opacity:.6;margin-left:4px}
+.sec{font:700 20px/1.2 Fraunces,Georgia,serif;margin:22px 0 10px;display:flex;align-items:baseline;gap:8px}
+.sec span{font:500 14px Figtree,sans-serif;color:var(--mute)}
+.rc .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.star{border:0;background:none;font-size:24px;line-height:1;padding:0 2px;color:var(--mute);min-width:32px;min-height:32px}
+.star.on{color:#e0a800}
+.types{display:flex;gap:4px;flex-wrap:wrap}
+.types b{font-size:12px;font-weight:600;background:var(--basilsoft);color:var(--basil);border-radius:999px;padding:2px 9px}
+.meta{font-size:13px;color:var(--mute)}
+.weekly{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:light-dark(#fff8dc,#2a230d)}
+.weekly p{margin:0;font-size:15px}
+.weekly .pv{color:var(--mute);font-size:14px}
+.gsec{font:700 18px/1.2 Fraunces,Georgia,serif;margin:20px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gsec button{font:600 14px Figtree,sans-serif}
+.typepick{display:flex;flex-wrap:wrap;gap:6px}
+.typepick label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.typepick input{accent-color:var(--basil);width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px}
+.chk input{width:20px!important;height:20px;accent-color:var(--basil)}
+.sted{display:grid;gap:6px;margin-top:12px}
+.sted div{display:flex;gap:6px}
+.sted input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);font-size:16px}
+.pick h4{margin:10px 0 2px;font-size:14px;color:var(--mute);font-weight:600}
 /* sheet */
 .ov{position:fixed;inset:0;background:rgba(20,10,5,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
@@ -110,7 +138,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--basil);outline-o
  .slot .r{font-size:14px}
 }
 </style>
-
+</head>
+<body>
 <header>
   <h1>Meal planner</h1>
   <nav class="tabs" role="tablist">
@@ -132,20 +161,33 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const sample=()=>{
   const r=[
-   {name:'Overnight oats',servings:2,ingredients:['1 cup rolled oats','1 cup milk','1/2 cup greek yogurt','1 tbsp honey','1 cup berries']},
-   {name:'Chicken burrito bowls',servings:4,ingredients:['1.5 lb chicken thighs','2 cups rice','1 can black beans','1 cup corn','1 jar salsa','2 avocados','1 lime','1 tbsp taco seasoning']},
-   {name:'Spaghetti bolognese',servings:4,ingredients:['1 lb ground beef','1 lb spaghetti','1 jar marinara sauce','1 onion','3 cloves garlic','Parmesan']},
-   {name:'Turkey club wraps',servings:2,ingredients:['4 tortillas','8 oz sliced turkey','4 slices bacon','1 tomato','Romaine lettuce','2 tbsp mayo']},
-   {name:'Sheet pan salmon',servings:4,ingredients:['4 salmon fillets','1 lb green beans','1 lb baby potatoes','2 tbsp olive oil','1 lemon','3 cloves garlic']}
-  ].map(x=>({id:uid(),notes:'',sample:true,...x}));
+   {name:'Overnight oats',servings:2,time:5,types:['Breakfast'],fav:true,ingredients:['1 cup rolled oats','1 cup milk','1/2 cup greek yogurt','1 tbsp honey','1 cup berries']},
+   {name:'Chicken burrito bowls',servings:4,time:35,types:['Dinner','Lunch'],ingredients:['1.5 lb chicken thighs','2 cups rice','1 can black beans','1 cup corn','1 jar salsa','2 avocados','1 lime','1 tbsp taco seasoning']},
+   {name:'Spaghetti bolognese',servings:4,time:40,types:['Dinner'],ingredients:['1 lb ground beef','1 lb spaghetti','1 jar marinara sauce','1 onion','3 cloves garlic','Parmesan']},
+   {name:'Turkey club wraps',servings:2,time:10,types:['Lunch'],ingredients:['4 tortillas','8 oz sliced turkey','4 slices bacon','1 tomato','Romaine lettuce','2 tbsp mayo']},
+   {name:'Sheet pan salmon',servings:4,time:30,types:['Dinner'],fav:true,ingredients:['4 salmon fillets','1 lb green beans','1 lb baby potatoes','2 tbsp olive oil','1 lemon','3 cloves garlic']},
+   {name:'Banana muffins',servings:12,time:35,types:['Breakfast','Snack'],ingredients:['3 bananas','2 cups flour','1/2 cup sugar','1 egg','1/3 cup butter','1 tsp baking soda']}
+  ].map((x,i)=>({id:uid(),notes:'',sample:true,created:Date.now()-i*86400000,...x}));
   const plan={};
   const set=(d,m,i)=>plan[d+'-'+m]=r[i].id;
   set(0,0,0);set(2,0,0);set(0,2,1);set(1,1,3);set(1,2,2);set(3,2,4);set(4,1,3);
-  return {recipes:r,plan,checked:{},extras:[{id:uid(),text:'Paper towels'},{id:uid(),text:'Coffee'}]};
+  return {recipes:r,plan,checked:{},extras:[{id:uid(),text:'Paper towels'}]};
 };
+const STAPLES=['1 gallon milk','1 dozen eggs','Bread','Bananas','Coffee','Shredded cheese','Yogurt','Apples'];
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.recipes)S=sample();
+/* bring older saved data up to date */
+const migrate=()=>{
+S.extras=S.extras||[];S.checked=S.checked||{};S.plan=S.plan||{};
+if(!S.staples)S.staples=STAPLES.map(text=>({id:uid(),text}));
+if(S.staplesOn==null)S.staplesOn=false;
+S.prefs=S.prefs||{sort:'az',filter:'All'};
+S.recipes.forEach((r,i)=>{r.types=r.types||[];r.uses=r.uses||0;r.lastUsed=r.lastUsed||0;r.fav=!!r.fav;r.time=r.time||'';r.created=r.created||Date.now()-i*1000});
+Object.entries(S.plan).forEach(([k,id])=>{const r=S.recipes.find(x=>x.id===id);if(!r)return;const t=['Breakfast','Lunch','Dinner'][k.split('-')[1]];if(!r.types.includes(t)&&!r._typed)r.types.push(t);r.uses=Math.max(r.uses,1)});
+S.recipes.forEach(r=>r._typed=true);
+};
+migrate();
 let saveOK=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveOK=false}renderCount()};
 let tab='week';
@@ -178,7 +220,31 @@ const groceries=()=>{
     label:e.qty?`${fmt(e.qty)}${e.unit?' '+plural(e.unit,e.qty):''}`:(e.bare>1?'×'+e.bare:''),name:e.name}))
    .sort((a,b)=>a.name.localeCompare(b.name));
 };
-const renderCount=()=>{const n=groceries().length+S.extras.length;const done=groceries().filter(g=>S.checked[g.key]).length+S.extras.filter(x=>S.checked[x.id]).length;$('gcount').textContent=n?n-done:''};
+const staplesActive=()=>S.staplesOn?S.staples.filter(x=>x.text.trim()):[];
+const allKeys=()=>groceries().map(g=>g.key).concat(staplesActive().map(x=>'st-'+x.id),S.extras.map(x=>x.id));
+const renderCount=()=>{const k=allKeys();const left=k.filter(x=>!S.checked[x]).length;$('gcount').textContent=k.length?left:''};
+const TYPES=['Breakfast','Lunch','Dinner','Snack','Side','Dessert'];
+const SORTS=[['az','A to Z'],['za','Z to A'],['type','Group by meal type'],['recent','Recently used'],['most','Most used'],['new','Newest added'],['quick','Quickest to make'],['few','Fewest ingredients']];
+const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/86400000);return d<1?'today':d<2?'yesterday':d<14?d+' days ago':d<60?Math.floor(d/7)+' weeks ago':Math.floor(d/30)+' months ago'};
+const byName=(a,b)=>a.name.localeCompare(b.name);
+const sortRecipes=(list,s)=>{const l=[...list];const f={
+  az:byName,za:(a,b)=>byName(b,a),type:byName,
+  recent:(a,b)=>(b.lastUsed-a.lastUsed)||byName(a,b),
+  most:(a,b)=>(b.uses-a.uses)||byName(a,b),
+  new:(a,b)=>b.created-a.created,
+  quick:(a,b)=>((+a.time||1e9)-(+b.time||1e9))||byName(a,b),
+  few:(a,b)=>(a.ingredients.length-b.ingredients.length)||byName(a,b)}[s]||byName;
+  return l.sort(f)};
+const card=r=>{const planned=Object.values(S.plan).filter(x=>x===r.id).length;
+  const meta=[r.ingredients.length+' ingredients',r.time?r.time+' min':'',r.servings?'serves '+r.servings:''].filter(Boolean).join(' · ');
+  const used=r.lastUsed?'Last planned '+ago(r.lastUsed)+(r.uses>1?' · used '+r.uses+'×':''):'Not planned yet';
+  return `<article class="rc"><div class="top"><h3>${esc(r.name)}</h3><button class="star ${r.fav?'on':''}" data-a="fav" data-id="${r.id}" aria-label="${r.fav?'Remove from':'Add to'} favorites">${r.fav?'★':'☆'}</button></div>
+   ${r.types.length?`<div class="types">${r.types.map(t=>`<b>${esc(t)}</b>`).join('')}</div>`:''}
+   <span class="tag">${esc(meta)}${planned?' · on this week':''}</span>
+   <ul>${r.ingredients.slice(0,5).map(i=>`<li>${esc(i)}</li>`).join('')}${r.ingredients.length>5?`<li>and ${r.ingredients.length-5} more</li>`:''}</ul>
+   ${r.notes?`<p class="sub" style="font-size:14px">${esc(r.notes)}</p>`:''}
+   <span class="meta">${esc(used)}</span>
+   <div class="acts"><button class="btn sm" data-a="edit" data-id="${r.id}">Edit</button><button class="btn sm" data-a="del" data-id="${r.id}">Delete</button></div></article>`};
 
 /* ---------- views ---------- */
 const todayIdx=(new Date().getDay()+6)%7;
@@ -191,32 +257,46 @@ week(){
    ${MEALS.map((m,mi)=>{const id=S.plan[di+'-'+mi],n=slotName(id);return `<button class="slot ${n?(id===LEFT?'on left':'on'):'empty'}" data-a="slot" data-k="${di}-${mi}"><span class="m">${m}</span><span class="r">${n?esc(n):'+ Add'}</span></button>`}).join('')}</div>`).join('')}</div>`;
 },
 recipes(){
-  const q=(views.q||'').toLowerCase();
-  const list=S.recipes.filter(r=>!q||r.name.toLowerCase().includes(q)||r.ingredients.join(' ').toLowerCase().includes(q));
-  const uses=id=>Object.values(S.plan).filter(x=>x===id).length;
+  const q=(views.q||'').toLowerCase(),f=S.prefs.filter,s=S.prefs.sort;
+  const searched=S.recipes.filter(r=>!q||r.name.toLowerCase().includes(q)||r.ingredients.join(' ').toLowerCase().includes(q));
+  const match=(r,c)=>c==='All'||(c==='Favorites'?r.fav:c==='Untagged'?!r.types.length:r.types.includes(c));
+  const cats=['All','Favorites',...TYPES,'Untagged'].filter(c=>c==='All'||c===f||searched.some(r=>match(r,c)));
+  const list=sortRecipes(searched.filter(r=>match(r,f)),s);
+  let body;
+  if(!list.length)body=`<div class="empty-s">${S.recipes.length?'No recipes match.':'No recipes yet. Add your first one.'}</div>`;
+  else if(s==='type'){
+    const groups=[...TYPES.map(t=>[t,list.filter(r=>r.types.includes(t))]),['No meal type',list.filter(r=>!r.types.length)]].filter(g=>g[1].length);
+    body=groups.map(([t,rs])=>`<h3 class="sec">${t}<span>${rs.length}</span></h3><div class="grid">${rs.map(card).join('')}</div>`).join('');
+  }else body=`<div class="grid">${list.map(card).join('')}</div>`;
   return `<div class="bar"><div><h2>Recipes</h2><p class="sub">${S.recipes.length} saved${S.recipes.some(r=>r.sample)?' · the starter recipes are examples, edit or delete them':''}</p></div>
    <button class="btn pri" data-a="newrecipe">+ New recipe</button></div>
-   <input type="search" id="rsearch" placeholder="Search recipes or ingredients" value="${esc(views.q||'')}" style="margin-bottom:14px">
-   ${list.length?`<div class="grid">${list.map(r=>`<article class="rc"><h3>${esc(r.name)}</h3>
-     <span class="tag">${r.ingredients.length} ingredients${r.servings?' · serves '+esc(r.servings):''}${uses(r.id)?' · planned '+uses(r.id)+'×':''}</span>
-     <ul>${r.ingredients.slice(0,5).map(i=>`<li>${esc(i)}</li>`).join('')}${r.ingredients.length>5?`<li>and ${r.ingredients.length-5} more</li>`:''}</ul>
-     ${r.notes?`<p class="sub" style="font-size:14px">${esc(r.notes)}</p>`:''}
-     <div class="acts"><button class="btn sm" data-a="edit" data-id="${r.id}">Edit</button><button class="btn sm" data-a="del" data-id="${r.id}">Delete</button></div></article>`).join('')}</div>`
-   :`<div class="empty-s">${S.recipes.length?'No recipes match.':'No recipes yet. Add your first one.'}</div>`}`;
+   <div class="tools"><input type="search" id="rsearch" placeholder="Search recipes or ingredients" value="${esc(views.q||'')}">
+    <select id="rsort" aria-label="Sort recipes">${SORTS.map(([v,l])=>`<option value="${v}" ${v===s?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="chips">${cats.map(c=>`<button class="chip" data-a="filter" data-id="${c}" aria-pressed="${c===f}">${c==='Favorites'?'★ ':''}${c}<span>${searched.filter(r=>match(r,c)).length}</span></button>`).join('')}</div>
+   ${body}`;
 },
 groceries(){
   const g=groceries();
   const item=(k,qty,name,from)=>`<li class="${S.checked[k]?'done':''}"><label><input type="checkbox" data-a="check" data-k="${esc(k)}" ${S.checked[k]?'checked':''}><span class="txt">${qty?`<span class="q">${esc(qty)}</span> `:''}${esc(name)}${from?`<br><span class="from">${esc(from)}</span>`:''}</span></label></li>`;
+  const st=S.staples.filter(x=>x.text.trim());
+  const preview=st.slice(0,4).map(x=>x.text).join(', ')+(st.length>4?` and ${st.length-4} more`:'');
   return `<div class="gl"><div class="bar"><div><h2>Grocery list</h2><p class="sub">Built from ${Object.values(S.plan).filter(x=>x!==LEFT).length} planned meals${Object.values(S.plan).includes(LEFT)?' (leftovers not counted)':''}. Matching items are combined.</p></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn grn" data-a="copy">Copy for Notes</button><button class="btn" data-a="copyall">Copy incl. checked</button><button class="btn" data-a="uncheck">Uncheck all</button></div>
+   <div class="weekly"><div><p><b>Weekly groceries</b> · ${st.length} item${st.length===1?'':'s'}</p><p class="pv">${st.length?esc(preview):'Nothing on your weekly list yet.'}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.staplesOn?`<button class="btn sm" data-a="staples">Remove from list</button>`:`<button class="btn sm pri" data-a="staples" ${st.length?'':'disabled'}>+ Add weekly groceries</button>`}<button class="btn sm" data-a="editstaples">Edit weekly list</button></div></div>
+   ${g.length||staplesActive().length||S.extras.length?`
+     ${g.length?`<h3 class="gsec">For your meals</h3><ul class="list">${g.map(x=>item(x.key,x.label,x.name,x.from.join(', '))).join('')}</ul>`:''}
+     ${staplesActive().length?`<h3 class="gsec">Weekly groceries <button class="btn sm" data-a="editstaples">Edit</button></h3><ul class="list">${staplesActive().map(x=>item('st-'+x.id,'',x.text,'')).join('')}</ul>`:''}
+     ${S.extras.length?`<h3 class="gsec">Extras</h3><ul class="list">${S.extras.map(x=>`<li class="${S.checked[x.id]?'done':''}"><label><input type="checkbox" data-a="check" data-k="${x.id}" ${S.checked[x.id]?'checked':''}><span class="txt">${esc(x.text)}</span></label><button class="btn sm" data-a="rmextra" data-id="${x.id}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:''}`
+   :`<div class="empty-s">Plan some meals or add your weekly groceries and they'll show up here.</div>`}
+   <form class="add" id="addextra"><input id="extra" placeholder="Add a one-off item (e.g. dish soap)"><button class="btn pri">Add</button></form>
    <div class="note"><b>To make it a checklist in iPhone Notes:</b> tap Copy, paste into a note, select all the pasted lines, then tap the checklist button (the circle with a tick) in the toolbar.</div>
-   ${g.length||S.extras.length?`<ul class="list">${g.map(x=>item(x.key,x.label,x.name,x.from.join(', '))).join('')}
-     ${S.extras.map(x=>`<li class="${S.checked[x.id]?'done':''}"><label><input type="checkbox" data-a="check" data-k="${x.id}" ${S.checked[x.id]?'checked':''}><span class="txt">${esc(x.text)}<br><span class="from">Added by you</span></span></label><button class="btn sm" data-a="rmextra" data-id="${x.id}" aria-label="Remove">✕</button></li>`).join('')}</ul>`
-   :`<div class="empty-s">Plan some meals and their ingredients will show up here.</div>`}
-   <form class="add" id="addextra"><input id="extra" placeholder="Add something else (e.g. dish soap)"><button class="btn pri">Add</button></form>
    <details style="margin-top:24px"><summary style="cursor:pointer;font-weight:600">Backup and restore</summary>
-    <p class="sub">Everything is saved in this browser on your phone. Copy a backup now and then and keep it in a note, so you can restore it if the browser data is cleared.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="backup">Copy backup</button><button class="btn sm" data-a="restore">Restore from backup</button><button class="btn sm" data-a="reset">Start fresh</button></div>
+    <p class="sub">Everything is saved in this browser on your phone. Save a backup file now and then (on iPhone it goes to the Files app, in Downloads). To bring everything back, or move it to another phone, choose that file with Restore from file.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm grn" data-a="dlbackup">Save backup file</button>
+     <label class="btn sm" style="display:inline-flex;align-items:center;position:relative;cursor:pointer">Restore from file<input type="file" id="restorefile" accept=".json,application/json,text/plain" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer"></label></div>
+    <p class="sub" style="font-size:14px;margin-top:14px">If saving a file doesn't work in your browser, you can copy the backup as text instead.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-a="backup">Copy as text</button><button class="btn sm" data-a="restore">Paste text</button><button class="btn sm" data-a="reset">Start fresh</button></div>
     ${saveOK?'':'<p class="note">This browser blocked saving, so changes will be lost when you close it.</p>'}
    </details></div>`;
 }
@@ -231,14 +311,23 @@ const slotSheet=k=>{
   const [d,m]=k.split('-').map(Number);const cur=S.plan[k];
   sheet(`<h2>${DAYS[d]} ${MEALS[m].toLowerCase()}</h2>
   <div class="pick"><button class="${cur===LEFT?'sel':''}" data-a="assign" data-k="${k}" data-id="${LEFT}">Leftovers <span class="sub" style="font-weight:400;font-size:13px">· adds nothing to the grocery list</span></button></div>
-  ${S.recipes.length?`<div class="pick">${S.recipes.map(r=>`<button class="${r.id===cur?'sel':''}" data-a="assign" data-k="${k}" data-id="${r.id}">${esc(r.name)}</button>`).join('')}</div>`:'<p class="sub">No recipes yet.</p>'}
+  ${(()=>{if(!S.recipes.length)return'<p class="sub">No recipes yet.</p>';
+    const ord=(a,b)=>(b.fav-a.fav)||(b.lastUsed-a.lastUsed)||byName(a,b);
+    const fit=S.recipes.filter(r=>r.types.includes(MEALS[m])).sort(ord),rest=S.recipes.filter(r=>!r.types.includes(MEALS[m])).sort(byName);
+    const b=r=>`<button class="${r.id===cur?'sel':''}" data-a="assign" data-k="${k}" data-id="${r.id}">${r.fav?'★ ':''}${esc(r.name)}</button>`;
+    return `<div class="pick">${fit.length?`<h4>${MEALS[m]} recipes</h4>${fit.map(b).join('')}`:''}${rest.length?`<h4>${fit.length?'Other recipes':'All recipes'}</h4>${rest.map(b).join('')}`:''}</div>`})()}
   <div class="row">${cur?`<button class="btn" data-a="unassign" data-k="${k}">Remove meal</button>`:''}<button class="btn" data-a="newrecipe" data-k="${k}">+ New recipe</button><button class="btn" data-a="close">Done</button></div>`);
 };
 const recipeSheet=(r,slot)=>{
-  r=r||{id:'',name:'',servings:'',ingredients:[],notes:''};
+  const slotType=slot?MEALS[slot.split('-')[1]]:'';
+  r=r||{id:'',name:'',servings:'',time:'',fav:false,types:slotType?[slotType]:[],ingredients:[],notes:''};
   sheet(`<h2>${r.id?'Edit recipe':'New recipe'}</h2><form class="f" id="rform" data-id="${r.id}" data-slot="${slot||''}">
    <label>Name<input id="r-name" required value="${esc(r.name)}" placeholder="e.g. Chicken stir fry"></label>
-   <label>Servings<input id="r-serv" inputmode="numeric" value="${esc(r.servings)}" placeholder="4"></label>
+   <div><b style="font-size:15px">Meal type</b> <span class="hint" style="font-size:13px;color:var(--mute)">Pick any that fit</span>
+    <div class="typepick" style="margin-top:6px">${TYPES.map(t=>`<label><input type="checkbox" name="rtype" value="${t}" ${r.types.includes(t)?'checked':''}>${t}</label>`).join('')}</div></div>
+   <div class="two"><label>Servings<input id="r-serv" inputmode="numeric" value="${esc(r.servings)}" placeholder="4"></label>
+   <label>Time (minutes)<input id="r-time" inputmode="numeric" value="${esc(r.time)}" placeholder="30"></label></div>
+   <label class="chk"><input type="checkbox" id="r-fav" ${r.fav?'checked':''}> Favorite</label>
    <label>Ingredients <span class="hint">One per line. Start with an amount to have matching items added up, like “2 cups rice” or “1 lb chicken”.</span>
     <textarea id="r-ing" rows="8" placeholder="1 lb chicken breast&#10;2 cups rice&#10;1 bag frozen stir fry veggies&#10;Soy sauce">${esc(r.ingredients.join('\n'))}</textarea></label>
    <label>Notes <span class="hint">Optional</span><textarea id="r-notes" rows="3">${esc(r.notes)}</textarea></label>
@@ -251,6 +340,7 @@ const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast
   sheet(`<h2>Copy this text</h2><p class="sub">Your browser blocked copying. Press and hold in the box, Select All, then Copy.</p><textarea style="width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px" rows="10" readonly>${esc(text)}</textarea><div class="row"><button class="btn" data-a="close">Done</button></div>`)}};
 const listText=all=>{
   const lines=groceries().filter(g=>all||!S.checked[g.key]).map(g=>(g.label?g.label+' ':'')+g.name)
+   .concat(staplesActive().filter(x=>all||!S.checked['st-'+x.id]).map(x=>x.text))
    .concat(S.extras.filter(x=>all||!S.checked[x.id]).map(x=>x.text));
   return lines.join('\n');
 };
@@ -264,42 +354,68 @@ document.addEventListener('click',e=>{
   if(a==='check')return;
   ({
    slot:()=>slotSheet(k),
-   assign:()=>{S.plan[k]=id;save();close();render()},
+   assign:()=>{S.plan[k]=id;const r=rById(id);if(r){r.uses++;r.lastUsed=Date.now();const t=MEALS[k.split('-')[1]];if(!r.types.length)r.types=[t]}save();close();render()},
+   fav:()=>{const r=rById(id);r.fav=!r.fav;save();render()},
+   filter:()=>{S.prefs.filter=id;save();render()},
+   staples:()=>{S.staplesOn=!S.staplesOn;if(!S.staplesOn)S.staples.forEach(x=>delete S.checked['st-'+x.id]);save();render();toast(S.staplesOn?'Weekly groceries added':'Weekly groceries removed')},
+   editstaples:()=>staplesSheet(),
+   rmstaple:()=>{S.staples=S.staples.filter(x=>x.id!==id);delete S.checked['st-'+id];save();staplesSheet();render()},
+   resetstaples:()=>confirmBox('Replace your weekly list with the starter list?','Replace',()=>{S.staples=STAPLES.map(text=>({id:uid(),text}));save();render();staplesSheet()}),
    unassign:()=>{delete S.plan[k];save();close();render()},
    close,
    yes:()=>{close();confirmBox.fn&&confirmBox.fn()},
    newrecipe:()=>recipeSheet(null,k),
    edit:()=>recipeSheet(rById(id)),
    del:()=>confirmBox(`Delete “${rById(id).name}”?`,'Delete',()=>{S.recipes=S.recipes.filter(r=>r.id!==id);for(const x in S.plan)if(S.plan[x]===id)delete S.plan[x];save();render();toast('Recipe deleted')}),
-   clearweek:()=>confirmBox('Clear every meal from this week?','Clear week',()=>{S.plan={};S.checked={};save();render()}),
+   clearweek:()=>confirmBox('Clear every meal from this week?','Clear week',()=>{S.plan={};S.checked={};S.staplesOn=false;save();render()}),
    copy:()=>{const t=listText(false);t?copy(t,'Copied. Paste into Notes.'):toast('Nothing left to buy')},
    copyall:()=>{const t=listText(true);t?copy(t,'Copied full list'):toast('List is empty')},
    uncheck:()=>{S.checked={};save();render()},
    rmextra:()=>{S.extras=S.extras.filter(x=>x.id!==id);delete S.checked[id];save();render()},
+   dlbackup:()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0');
+     const name=`meal-planner-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+     const url=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+     const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Saving '+name)}catch(err){toast('This browser could not save a file. Use Copy as text.')}},
    backup:()=>copy(JSON.stringify(S),'Backup copied. Paste it into a note to keep it.'),
    restore:()=>{sheet(`<h2>Restore from backup</h2><p class="sub">Paste the backup text you copied earlier. This replaces everything currently saved.</p><form class="f" id="rest"><textarea id="rest-t" rows="6" required></textarea><div class="row"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri">Restore</button></div></form>`)},
-   reset:()=>confirmBox('Delete all recipes, plans and list items?','Delete everything',()=>{S={recipes:[],plan:{},checked:{},extras:[]};save();render()})
+   reset:()=>confirmBox('Delete all recipes, plans and list items?','Delete everything',()=>{S={recipes:[],plan:{},checked:{},extras:[],staples:[]};migrate();save();render()})
   })[a]?.();
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='check'){S.checked[t.dataset.k]=t.checked;save();t.closest('li').classList.toggle('done',t.checked)}});
+const staplesSheet=()=>{
+  sheet(`<h2>Weekly groceries</h2><p class="sub">Things you buy every week no matter what's on the menu. Tap <b>+ Add weekly groceries</b> on the grocery list to put them on it.</p>
+   <div class="sted">${S.staples.map(x=>`<div><input data-a="stedit" data-id="${x.id}" value="${esc(x.text)}" aria-label="Weekly item"><button class="btn sm" data-a="rmstaple" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">✕</button></div>`).join('')||'<p class="sub">Your weekly list is empty.</p>'}</div>
+   <form class="add" id="addstaple"><input id="staple" placeholder="Add an item (e.g. 1 gallon milk)"><button class="btn pri">Add</button></form>
+   <div class="row"><button class="btn sm" data-a="resetstaples">Use starter list</button><button class="btn" data-a="close">Done</button></div>`);
+};
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.a==='check'){S.checked[t.dataset.k]=t.checked;save();t.closest('li').classList.toggle('done',t.checked)}
+  if(t.dataset.a==='stedit'){const x=S.staples.find(s=>s.id===t.dataset.id);if(x){x.text=t.value.trim();save();render()}}
+  if(t.id==='rsort'){S.prefs.sort=t.value;save();render()}
+  if(t.id==='restorefile'&&t.files[0]){const file=t.files[0];t.value='';
+    file.text().then(txt=>{const d=JSON.parse(txt);if(!d||!Array.isArray(d.recipes))throw 0;
+      confirmBox(`Restore ${d.recipes.length} recipes from “${file.name}”? This replaces everything saved now.`,'Restore',()=>{S=d;migrate();save();render();toast('Backup restored')})})
+    .catch(()=>toast('That file is not a meal planner backup'))}});
 document.addEventListener('input',e=>{if(e.target.id==='rsearch'){views.q=e.target.value;const pos=e.target.selectionStart;render();const s=$('rsearch');s.focus();s.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='rform'){
-    const data={name:$('r-name').value.trim(),servings:$('r-serv').value.trim(),ingredients:$('r-ing').value.split('\n').map(s=>s.trim()).filter(Boolean),notes:$('r-notes').value.trim()};
+    const data={name:$('r-name').value.trim(),servings:$('r-serv').value.trim(),time:$('r-time').value.trim().replace(/\D/g,''),fav:$('r-fav').checked,
+      types:[...f.querySelectorAll('input[name=rtype]:checked')].map(x=>x.value),
+      ingredients:$('r-ing').value.split('\n').map(s=>s.trim()).filter(Boolean),notes:$('r-notes').value.trim()};
     if(!data.name)return;
     let id=f.dataset.id;
-    if(id){Object.assign(rById(id),data,{sample:false})}else{id=uid();S.recipes.unshift({id,...data})}
-    if(f.dataset.slot)S.plan[f.dataset.slot]=id;
+    if(id){Object.assign(rById(id),data,{sample:false})}else{id=uid();S.recipes.unshift({id,uses:0,lastUsed:0,created:Date.now(),_typed:true,...data})}
+    if(f.dataset.slot){S.plan[f.dataset.slot]=id;const r=rById(id);r.uses++;r.lastUsed=Date.now()}
     save();close();render();toast('Recipe saved');
   }
   if(f.id==='addextra'){const v=$('extra').value.trim();if(!v)return;S.extras.push({id:uid(),text:v});save();render();setTimeout(()=>$('extra').focus(),0)}
-  if(f.id==='rest'){try{const d=JSON.parse($('rest-t').value);if(!Array.isArray(d.recipes))throw 0;S={recipes:d.recipes,plan:d.plan||{},checked:d.checked||{},extras:d.extras||[]};save();close();render();toast('Restored')}catch(err){toast('That backup text could not be read')}}
+  if(f.id==='addstaple'){const v=$('staple').value.trim();if(!v)return;S.staples.push({id:uid(),text:v});save();render();staplesSheet();setTimeout(()=>$('staple').focus(),0)}
+  if(f.id==='rest'){try{const d=JSON.parse($('rest-t').value);if(!Array.isArray(d.recipes))throw 0;S=d;migrate();save();close();render();toast('Restored')}catch(err){toast('That backup text could not be read')}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 save();render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 </script>
-
-</body></html>
+</body>
+</html>
