@@ -57,6 +57,11 @@ main{flex:1;overflow-y:auto;padding:20px max(5vw,16px,env(safe-area-inset-right,
 .slot.on .m{color:var(--basil)}
 .slot:hover{border-color:var(--basil)}
 .slot.left{background:light-dark(#fff4cc,#33290c)}
+.slot.out{background:light-dark(#e8eefc,#1c2438)}
+.slot.out .m{color:light-dark(#3655b3,#9db4ff)}
+.eat{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:light-dark(#eef2fd,#1c2438)}
+.eat p{margin:0;font-size:15px}
+.eat .pv{color:var(--mute);font-size:14px}
 .slot.left .m{color:light-dark(#8a6a00,#ffd54a)}
 .slot.empty .r{color:var(--mute);font-weight:500}
 .today .dname{color:var(--tom)}
@@ -98,6 +103,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--basil);outline-o
 .types{display:flex;gap:4px;flex-wrap:wrap}
 .types b{font-size:12px;font-weight:600;background:var(--basilsoft);color:var(--basil);border-radius:999px;padding:2px 9px}
 .meta{font-size:13px;color:var(--mute)}
+.wk{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.btn .count{margin-left:6px}
 .weekly{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:light-dark(#fff8dc,#2a230d)}
 .weekly p{margin:0;font-size:15px}
 .weekly .pv{color:var(--mute);font-size:14px}
@@ -182,6 +189,7 @@ const migrate=()=>{
 S.extras=S.extras||[];S.checked=S.checked||{};S.plan=S.plan||{};
 if(!S.staples)S.staples=STAPLES.map(text=>({id:uid(),text}));
 if(S.staplesOn==null)S.staplesOn=false;
+if(!S.restaurants)S.restaurants=['Pizza takeout','Thai restaurant (example)'].map(name=>({id:uid(),name}));
 S.prefs=S.prefs||{sort:'az',filter:'All'};
 S.recipes.forEach((r,i)=>{r.types=r.types||[];r.uses=r.uses||0;r.lastUsed=r.lastUsed||0;r.fav=!!r.fav;r.time=r.time||'';r.created=r.created||Date.now()-i*1000});
 Object.entries(S.plan).forEach(([k,id])=>{const r=S.recipes.find(x=>x.id===id);if(!r)return;const t=['Breakfast','Lunch','Dinner'][k.split('-')[1]];if(!r.types.includes(t)&&!r._typed)r.types.push(t);r.uses=Math.max(r.uses,1)});
@@ -195,7 +203,8 @@ const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2200)};
 const LEFT='leftovers';
 const rById=id=>S.recipes.find(r=>r.id===id);
-const slotName=id=>id===LEFT?'Leftovers':(rById(id)||{}).name;
+const isOut=id=>typeof id==='string'&&id.startsWith('rest:');
+const slotName=id=>id===LEFT?'Leftovers':isOut(id)?((S.restaurants.find(x=>'rest:'+x.id===id)||{name:'Eating out'}).name):(rById(id)||{}).name;
 
 /* ---------- grocery math ---------- */
 const UNITS={cup:'cup',cups:'cup',c:'cup',tbsp:'tbsp',tablespoon:'tbsp',tablespoons:'tbsp',tsp:'tsp',teaspoon:'tsp',teaspoons:'tsp',lb:'lb',lbs:'lb',pound:'lb',pounds:'lb',oz:'oz',ounce:'oz',ounces:'oz',g:'g',grams:'g',kg:'kg',ml:'ml',l:'l',can:'can',cans:'can',jar:'jar',jars:'jar',clove:'clove',cloves:'clove',slice:'slice',slices:'slice',pkg:'pkg',package:'pkg',packages:'pkg',bunch:'bunch',bunches:'bunch'};
@@ -254,7 +263,7 @@ week(){
   return `<div class="bar"><div><h2>This week</h2><p class="sub">${planned} of 21 meals planned. Tap a slot to choose a recipe.</p></div>
    <div style="display:flex;gap:8px"><button class="btn sm" data-a="clearweek">Clear week</button></div></div>
    <div class="week">${DAYS.map((d,di)=>`<div class="day${di===todayIdx?' today':''}"><div class="dname">${d.slice(0,3)}<small>${di===todayIdx?'Today':d}</small></div>
-   ${MEALS.map((m,mi)=>{const id=S.plan[di+'-'+mi],n=slotName(id);return `<button class="slot ${n?(id===LEFT?'on left':'on'):'empty'}" data-a="slot" data-k="${di}-${mi}"><span class="m">${m}</span><span class="r">${n?esc(n):'+ Add'}</span></button>`}).join('')}</div>`).join('')}</div>`;
+   ${MEALS.map((m,mi)=>{const id=S.plan[di+'-'+mi],n=slotName(id);return `<button class="slot ${n?(id===LEFT?'on left':isOut(id)?'on out':'on'):'empty'}" data-a="slot" data-k="${di}-${mi}"><span class="m">${m}</span><span class="r">${n?esc(n):'+ Add'}</span></button>`}).join('')}</div>`).join('')}</div>`;
 },
 recipes(){
   const q=(views.q||'').toLowerCase(),f=S.prefs.filter,s=S.prefs.sort;
@@ -269,7 +278,7 @@ recipes(){
     body=groups.map(([t,rs])=>`<h3 class="sec">${t}<span>${rs.length}</span></h3><div class="grid">${rs.map(card).join('')}</div>`).join('');
   }else body=`<div class="grid">${list.map(card).join('')}</div>`;
   return `<div class="bar"><div><h2>Recipes</h2><p class="sub">${S.recipes.length} saved${S.recipes.some(r=>r.sample)?' · the starter recipes are examples, edit or delete them':''}</p></div>
-   <button class="btn pri" data-a="newrecipe">+ New recipe</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="newrecipe">+ New recipe</button><button class="btn pri" data-a="editrest">Restaurants${S.restaurants.length?` <span class="count">${S.restaurants.length}</span>`:''}</button></div></div>
    <div class="tools"><input type="search" id="rsearch" placeholder="Search recipes or ingredients" value="${esc(views.q||'')}">
     <select id="rsort" aria-label="Sort recipes">${SORTS.map(([v,l])=>`<option value="${v}" ${v===s?'selected':''}>${l}</option>`).join('')}</select></div>
    <div class="chips">${cats.map(c=>`<button class="chip" data-a="filter" data-id="${c}" aria-pressed="${c===f}">${c==='Favorites'?'★ ':''}${c}<span>${searched.filter(r=>match(r,c)).length}</span></button>`).join('')}</div>
@@ -279,11 +288,9 @@ groceries(){
   const g=groceries();
   const item=(k,qty,name,from)=>`<li class="${S.checked[k]?'done':''}"><label><input type="checkbox" data-a="check" data-k="${esc(k)}" ${S.checked[k]?'checked':''}><span class="txt">${qty?`<span class="q">${esc(qty)}</span> `:''}${esc(name)}${from?`<br><span class="from">${esc(from)}</span>`:''}</span></label></li>`;
   const st=S.staples.filter(x=>x.text.trim());
-  const preview=st.slice(0,4).map(x=>x.text).join(', ')+(st.length>4?` and ${st.length-4} more`:'');
-  return `<div class="gl"><div class="bar"><div><h2>Grocery list</h2><p class="sub">Built from ${Object.values(S.plan).filter(x=>x!==LEFT).length} planned meals${Object.values(S.plan).includes(LEFT)?' (leftovers not counted)':''}. Matching items are combined.</p></div></div>
+  return `<div class="gl"><div class="bar"><div><h2>Grocery list</h2><p class="sub">Built from ${Object.values(S.plan).filter(x=>x!==LEFT&&!isOut(x)).length} planned meals${Object.values(S.plan).some(x=>x===LEFT||isOut(x))?' (leftovers and eating out not counted)':''}. Matching items are combined.</p></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn grn" data-a="copy">Copy for Notes</button><button class="btn" data-a="copyall">Copy incl. checked</button><button class="btn" data-a="uncheck">Uncheck all</button></div>
-   <div class="weekly"><div><p><b>Weekly groceries</b> · ${st.length} item${st.length===1?'':'s'}</p><p class="pv">${st.length?esc(preview):'Nothing on your weekly list yet.'}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.staplesOn?`<button class="btn sm" data-a="staples">Remove from list</button>`:`<button class="btn sm pri" data-a="staples" ${st.length?'':'disabled'}>+ Add weekly groceries</button>`}<button class="btn sm" data-a="editstaples">Edit weekly list</button></div></div>
+   <div class="wk">${S.staplesOn?`<button class="btn sm" data-a="staples">Remove weekly groceries</button>`:`<button class="btn sm pri" data-a="staples" ${st.length?'':'disabled'}>+ Weekly groceries (${st.length})</button>`}<button class="btn sm" data-a="editstaples">Edit</button></div>
    ${g.length||staplesActive().length||S.extras.length?`
      ${g.length?`<h3 class="gsec">For your meals</h3><ul class="list">${g.map(x=>item(x.key,x.label,x.name,x.from.join(', '))).join('')}</ul>`:''}
      ${staplesActive().length?`<h3 class="gsec">Weekly groceries <button class="btn sm" data-a="editstaples">Edit</button></h3><ul class="list">${staplesActive().map(x=>item('st-'+x.id,'',x.text,'')).join('')}</ul>`:''}
@@ -310,7 +317,10 @@ const confirmBox=(msg,yes,fn)=>{sheet(`<h2>${esc(msg)}</h2><div class="row"><but
 const slotSheet=k=>{
   const [d,m]=k.split('-').map(Number);const cur=S.plan[k];
   sheet(`<h2>${DAYS[d]} ${MEALS[m].toLowerCase()}</h2>
-  <div class="pick"><button class="${cur===LEFT?'sel':''}" data-a="assign" data-k="${k}" data-id="${LEFT}">Leftovers <span class="sub" style="font-weight:400;font-size:13px">· adds nothing to the grocery list</span></button></div>
+  <div class="pick"><button class="${cur===LEFT?'sel':''}" data-a="assign" data-k="${k}" data-id="${LEFT}">Leftovers <span class="sub" style="font-weight:400;font-size:13px">· adds nothing to the grocery list</span></button>
+   <h4>Eat out <span style="font-weight:400">· adds nothing to the grocery list</span></h4>
+   ${S.restaurants.map(x=>`<button class="${cur==='rest:'+x.id?'sel':''}" data-a="assign" data-k="${k}" data-id="rest:${x.id}">${esc(x.name)}</button>`).join('')}
+   <button data-a="editrest" data-k="${k}" style="font-weight:500;color:var(--mute)">${S.restaurants.length?'Add or edit restaurants':'+ Add a restaurant'}</button></div>
   ${(()=>{if(!S.recipes.length)return'<p class="sub">No recipes yet.</p>';
     const ord=(a,b)=>(b.fav-a.fav)||(b.lastUsed-a.lastUsed)||byName(a,b);
     const fit=S.recipes.filter(r=>r.types.includes(MEALS[m])).sort(ord),rest=S.recipes.filter(r=>!r.types.includes(MEALS[m])).sort(byName);
@@ -359,6 +369,9 @@ document.addEventListener('click',e=>{
    filter:()=>{S.prefs.filter=id;save();render()},
    staples:()=>{S.staplesOn=!S.staplesOn;if(!S.staplesOn)S.staples.forEach(x=>delete S.checked['st-'+x.id]);save();render();toast(S.staplesOn?'Weekly groceries added':'Weekly groceries removed')},
    editstaples:()=>staplesSheet(),
+   editrest:()=>restSheet(k),
+   restdone:()=>{close();if(restSheet.k)slotSheet(restSheet.k)},
+   rmrest:()=>{S.restaurants=S.restaurants.filter(x=>x.id!==id);for(const x in S.plan)if(S.plan[x]==='rest:'+id)delete S.plan[x];save();render();restSheet(restSheet.k)},
    rmstaple:()=>{S.staples=S.staples.filter(x=>x.id!==id);delete S.checked['st-'+id];save();staplesSheet();render()},
    resetstaples:()=>confirmBox('Replace your weekly list with the starter list?','Replace',()=>{S.staples=STAPLES.map(text=>({id:uid(),text}));save();render();staplesSheet()}),
    unassign:()=>{delete S.plan[k];save();close();render()},
@@ -382,6 +395,12 @@ document.addEventListener('click',e=>{
    reset:()=>confirmBox('Delete all recipes, plans and list items?','Delete everything',()=>{S={recipes:[],plan:{},checked:{},extras:[],staples:[]};migrate();save();render()})
   })[a]?.();
 });
+const restSheet=k=>{restSheet.k=k||'';
+  sheet(`<h2>Restaurants</h2><p class="sub">Places you eat out or order from. Plan them like any meal; they add nothing to the grocery list. Removing one also takes it off the week.</p>
+   <div class="sted">${S.restaurants.map(x=>`<div><input data-a="restedit" data-id="${x.id}" value="${esc(x.name)}" aria-label="Restaurant name"><button class="btn sm" data-a="rmrest" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join('')||'<p class="sub">No restaurants yet.</p>'}</div>
+   <form class="add" id="addrest"><input id="restname" placeholder="Add a restaurant (e.g. Thai Garden)"><button class="btn pri">Add</button></form>
+   <div class="row"><button class="btn" data-a="restdone">${k?'Back to meal':'Done'}</button></div>`);
+};
 const staplesSheet=()=>{
   sheet(`<h2>Weekly groceries</h2><p class="sub">Things you buy every week no matter what's on the menu. Tap <b>+ Add weekly groceries</b> on the grocery list to put them on it.</p>
    <div class="sted">${S.staples.map(x=>`<div><input data-a="stedit" data-id="${x.id}" value="${esc(x.text)}" aria-label="Weekly item"><button class="btn sm" data-a="rmstaple" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">✕</button></div>`).join('')||'<p class="sub">Your weekly list is empty.</p>'}</div>
@@ -390,6 +409,7 @@ const staplesSheet=()=>{
 };
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.a==='check'){S.checked[t.dataset.k]=t.checked;save();t.closest('li').classList.toggle('done',t.checked)}
+  if(t.dataset.a==='restedit'){const x=S.restaurants.find(s=>s.id===t.dataset.id);if(x&&t.value.trim()){x.name=t.value.trim();save();render()}}
   if(t.dataset.a==='stedit'){const x=S.staples.find(s=>s.id===t.dataset.id);if(x){x.text=t.value.trim();save();render()}}
   if(t.id==='rsort'){S.prefs.sort=t.value;save();render()}
   if(t.id==='restorefile'&&t.files[0]){const file=t.files[0];t.value='';
@@ -410,6 +430,7 @@ document.addEventListener('submit',e=>{
     save();close();render();toast('Recipe saved');
   }
   if(f.id==='addextra'){const v=$('extra').value.trim();if(!v)return;S.extras.push({id:uid(),text:v});save();render();setTimeout(()=>$('extra').focus(),0)}
+  if(f.id==='addrest'){const v=$('restname').value.trim();if(!v)return;S.restaurants.push({id:uid(),name:v});save();render();restSheet(restSheet.k);setTimeout(()=>$('restname').focus(),0)}
   if(f.id==='addstaple'){const v=$('staple').value.trim();if(!v)return;S.staples.push({id:uid(),text:v});save();render();staplesSheet();setTimeout(()=>$('staple').focus(),0)}
   if(f.id==='rest'){try{const d=JSON.parse($('rest-t').value);if(!Array.isArray(d.recipes))throw 0;S=d;migrate();save();close();render();toast('Restored')}catch(err){toast('That backup text could not be read')}}
 });
